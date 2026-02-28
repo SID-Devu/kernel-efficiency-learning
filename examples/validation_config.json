@@ -1,0 +1,204 @@
+{
+  "validation_config": {
+    "description": "Configuration for kernel efficiency validation",
+    "version": "1.0",
+    "settings": {
+      "profiling": {
+        "enabled": true,
+        "num_runs": 10,
+        "warmup_runs": 3,
+        "graph_optimization_level": "ORT_ENABLE_ALL"
+      },
+      "benchmarking": {
+        "enabled": true,
+        "num_runs": 100,
+        "warmup_runs": 10,
+        "batch_sizes": [1, 2, 4, 8, 16]
+      },
+      "providers": {
+        "default_priority": [
+          "CUDAExecutionProvider",
+          "ROCmExecutionProvider",
+          "TensorrtExecutionProvider",
+          "DmlExecutionProvider",
+          "OpenVINOExecutionProvider",
+          "CoreMLExecutionProvider",
+          "CPUExecutionProvider"
+        ]
+      }
+    },
+    "thresholds": {
+      "efficiency_score": {
+        "excellent": 80,
+        "good": 70,
+        "acceptable": 60,
+        "poor": 50
+      },
+      "cpu_fallback_warning": 0.1,
+      "red_flag_tolerance": 2
+    },
+    "fusion_patterns": {
+      "high_impact": [
+        {
+          "name": "MatMul + Add",
+          "operators": ["MatMul", "Add"],
+          "expected_speedup_percent": 20
+        },
+        {
+          "name": "Conv + BatchNormalization",
+          "operators": ["Conv", "BatchNormalization"],
+          "expected_speedup_percent": 15
+        },
+        {
+          "name": "Attention (MatMul+Softmax+MatMul)",
+          "operators": ["MatMul", "Softmax"],
+          "expected_speedup_percent": 40
+        }
+      ],
+      "medium_impact": [
+        {
+          "name": "Gemm + Relu",
+          "operators": ["Gemm", "Relu"],
+          "expected_speedup_percent": 10
+        },
+        {
+          "name": "MatMul + Softmax",
+          "operators": ["MatMul", "Softmax"],
+          "expected_speedup_percent": 15
+        }
+      ]
+    },
+    "bottleneck_profiles": {
+      "image_classification": {
+        "typical_bottlenecks": ["Conv", "MatMul"],
+        "percent_of_time": [45, 30],
+        "optimization_priority": 1,
+        "recommendations": [
+          "Enable Conv fusion with BatchNormalization",
+          "Profile with batch size optimization",
+          "Consider Int8 quantization"
+        ]
+      },
+      "transformer": {
+        "typical_bottlenecks": ["Attention", "Gemm", "LayerNormalization"],
+        "percent_of_time": [45, 35, 10],
+        "optimization_priority": 1,
+        "recommendations": [
+          "Enable Attention fusion (fused MHA)",
+          "Use graph optimization level ORT_ENABLE_ALL",
+          "Consider sequence length optimization"
+        ]
+      },
+      "vision_transformer": {
+        "typical_bottlenecks": ["Conv", "Attention", "MatMul"],
+        "percent_of_time": [25, 50, 20],
+        "optimization_priority": 1,
+        "recommendations": [
+          "Focus on Attention fusion",
+          "Enable Conv+BatchNorm fusion for patch embedding",
+          "Batch inference for throughput"
+        ]
+      },
+      "nlp_embedding": {
+        "typical_bottlenecks": ["Attention", "Gemm"],
+        "percent_of_time": [50, 40],
+        "optimization_priority": 1,
+        "recommendations": [
+          "Enable Attention fusion",
+          "Profile with different sequence lengths",
+          "Consider model distillation"
+        ]
+      },
+      "multi_modal": {
+        "typical_bottlenecks": ["Vision", "Text", "Projection"],
+        "percent_of_time": [60, 25, 15],
+        "optimization_priority": 1,
+        "recommendations": [
+          "Profile encoders independently",
+          "Focus on vision encoder optimization",
+          "Consider dual-encoder specific optimizations"
+        ]
+      }
+    },
+    "red_flags": {
+      "critical": [
+        {
+          "flag": "CPU Fallback Detected",
+          "indicator": "Fallback risk = true or has_fallback = true",
+          "impact": "Performance -90%",
+          "action": "Check GPU driver, update ONNX Runtime"
+        },
+        {
+          "flag": "Many CPU Operations",
+          "indicator": "CPU time > 10% of total",
+          "impact": "Significant performance loss",
+          "action": "Investigate operator support on GPU"
+        }
+      ],
+      "high": [
+        {
+          "flag": "Excessive Kernel Count",
+          "indicator": "Operator count > 100",
+          "impact": "Kernel launch overhead dominates",
+          "action": "Enable operator fusion"
+        },
+        {
+          "flag": "No Fusion Detected",
+          "indicator": "Multiple small sequential ops",
+          "impact": "Extra memory traffic",
+          "action": "Update ONNX Runtime, check GraphOptimizationLevel"
+        },
+        {
+          "flag": "Low GPU Utilization",
+          "indicator": "GPU active < 40%",
+          "impact": "Underutilized hardware",
+          "action": "Increase batch size, optimize memory access"
+        }
+      ],
+      "medium": [
+        {
+          "flag": "Highly Dispersed Workload",
+          "indicator": "Top operator < 15% of total time",
+          "impact": "Difficult to optimize",
+          "action": "Consider model architecture changes"
+        },
+        {
+          "flag": "Large Optimization Gap",
+          "indicator": "Gap between ORT_BASIC and ORT_ALL > 30%",
+          "impact": "Graph optimization not fully enabled",
+          "action": "Use ORT_ENABLE_ALL optimization level"
+        },
+        {
+          "flag": "CPU Primary Provider",
+          "indicator": "get_providers()[0] == CPUExecutionProvider",
+          "impact": "GPU not available or misconfigured",
+          "action": "Install GPU software stack"
+        }
+      ]
+    },
+    "export_formats": {
+      "json": {
+        "enabled": true,
+        "extension": "json",
+        "use_cases": ["CI/CD integration", "Programmatic analysis"]
+      },
+      "csv": {
+        "enabled": true,
+        "extension": "csv",
+        "use_cases": ["Spreadsheet analysis", "Historical tracking"]
+      },
+      "html": {
+        "enabled": true,
+        "extension": "html",
+        "use_cases": ["Visual reports", "Sharing results"]
+      }
+    },
+    "ci_cd_integration": {
+      "minimum_efficiency_score": 75,
+      "fail_on_cpu_fallback": true,
+      "fail_on_critical_red_flags": true,
+      "report_name_pattern": "efficiency_{model}_{provider}_{timestamp}.json",
+      "trend_tracking": true
+    }
+  }
+}

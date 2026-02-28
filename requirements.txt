@@ -1,0 +1,28 @@
+# Kernel Efficiency Learning Suite - Python Dependencies
+
+# Core ONNX Runtime
+onnxruntime>=1.16.0
+onnx>=1.14.0
+
+# Data processing & analysis
+numpy>=1.21.0
+pandas>=1.3.0
+
+# Visualization
+matplotlib>=3.5.0
+pillow>=9.0.0
+
+# Jupyter notebook support
+jupyter>=1.0.0
+ipywidgets>=7.6.0
+
+# Optional: For Hugging Face model support
+transformers>=4.30.0
+huggingface-hub>=0.16.0
+
+# Optional: Advanced visualization
+plotly>=5.0.0
+seaborn>=0.12.0
+
+# Optional: For Excel export in tool
+openpyxl>=3.0.0
