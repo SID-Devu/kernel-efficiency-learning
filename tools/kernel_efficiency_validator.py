@@ -4,6 +4,9 @@
 ONNX Runtime Kernel Efficiency Validator
 ================================================================================
 
+Copyright (c) 2026 Sudheer Ibrahim Daniel Devu
+Licensed under the MIT License. See LICENSE file in the project root.
+
 A comprehensive diagnostic tool that validates kernel efficiency across all 
 10 critical checkpoints for ONNX Runtime models.
 

@@ -1,5 +1,10 @@
 # Kernel Efficiency Learning + Production Suite
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Author](https://img.shields.io/badge/Author-Sudheer%20Ibrahim%20Daniel%20Devu-blue)](https://github.com/SID-Devu)
+
+**Copyright (c) 2026 Sudheer Ibrahim Daniel Devu**
+
 ## Complete Guide to ONNX Runtime Kernel Efficiency Validation
 
 A comprehensive learning and production suite for validating and optimizing ONNX model kernel efficiency across different hardware execution providers.
@@ -405,7 +410,8 @@ Suggestions:
 
 ## 📝 License
 
-This learning suite is provided as-is for educational and production use.
+MIT License — Copyright (c) 2026 Sudheer Ibrahim Daniel Devu.  
+See [LICENSE](LICENSE) for full terms. See [AUTHORS.md](AUTHORS.md) for attribution.
 
 ---
 
